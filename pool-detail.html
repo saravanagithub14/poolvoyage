@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pool Detail — PoolVoyage</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+        .pool-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: var(--sp-xl);
+            align-items: start;
+        }
+
+        .sticky-sidebar {
+            position: sticky;
+            top: calc(65px + var(--sp-xl));
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-md);
+        }
+
+        .proposal-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        .proposal-rank.gold-rank {
+            background: var(--c-gold);
+            color: #080c14;
+        }
+
+        .proposal-rank.silver-rank {
+            background: #a0aec0;
+            color: #080c14;
+        }
+
+        .member-row {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            padding: 10px 0;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .member-row:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: var(--sp-md);
+            padding: var(--sp-sm) 0;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 36px;
+            bottom: 0;
+            width: 2px;
+            background: var(--c-border);
+        }
+
+        .timeline-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: .75rem;
+            border: 2px solid var(--c-border);
+        }
+
+        .timeline-dot.done {
+            background: var(--c-primary);
+            border-color: var(--c-primary);
+            color: #080c14;
+        }
+
+        .timeline-dot.current {
+            border-color: var(--c-primary);
+            color: var(--c-primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        .escrow-bar {
+            display: flex;
+            border-radius: var(--r-md);
+            overflow: hidden;
+            height: 28px;
+            margin: var(--sp-sm) 0;
+        }
+
+        .escrow-bar div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .75rem;
+            font-weight: 700;
+            transition: width .6s ease;
+        }
+
+        @media(max-width:900px) {
+            .pool-layout {
+                grid-template-columns: 1fr
+            }
+
+            .sticky-sidebar {
+                position: static
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="nav-logo-icon">PV</div>
+                <div class="nav-logo-text">Pool<span class="gradient-text">Voyage</span></div>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link" data-page="index.html">Explore</a>
+                <a href="traveler-dashboard.html" class="nav-link active" data-page="traveler-dashboard.html">My
+                    Pools</a>
+                <a href="post-demand.html" class="nav-link" data-page="post-demand.html">Post Trip</a>
+                <a href="operator-dashboard.html" class="nav-link" data-page="operator-dashboard.html">Operators</a>
+            </div>
+            <div class="nav-actions">
+                <div class="avatar avatar-primary">SR</div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top:65px">
+        <div class="container" style="padding:var(--sp-xl) var(--sp-lg) var(--sp-2xl)">
+            <a href="traveler-dashboard.html"
+                style="color:var(--c-text-2);font-size:.9rem;display:inline-flex;align-items:center;gap:6px;margin-bottom:var(--sp-lg)">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Dashboard
+            </a>
+
+            <!-- POOL HEADER -->
+            <div class="card card-padding-lg" style="margin-bottom:var(--sp-lg)" id="poolHeader"></div>
+
+            <div class="pool-layout">
+                <!-- LEFT: PROPOSALS + MEMBERS + TIMELINE -->
+                <div>
+                    <!-- Proposals -->
+                    <div style="margin-bottom:var(--sp-xl)">
+                        <div class="section-title" style="margin-bottom:var(--sp-lg)">
+                            <h2 class="title-1">🏢 Operator Proposals</h2>
+                            <span class="badge badge-primary" id="proposalCount"></span>
+                        </div>
+                        <div id="proposalsGrid"></div>
+                        <div class="card" style="border-style:dashed;text-align:center;padding:var(--sp-xl)"
+                            id="noProposals">
+                            <div style="font-size:2.5rem;margin-bottom:var(--sp-sm)">📭</div>
+                            <div class="title-3">Awaiting Operator Proposals</div>
+                            <p class="body-sm" style="margin-top:6px">Pool needs 4+ members to alert operators.
+                                Currently forming…</p>
+                        </div>
+                    </div>
+
+                    <!-- Members -->
+                    <div class="card" style="margin-bottom:var(--sp-lg)">
+                        <h2 class="title-1" style="margin-bottom:var(--sp-md)">👥 Pool Members</h2>
+                        <div id="membersList"></div>
+                    </div>
+
+                    <!-- Booking Timeline -->
+                    <div class="card">
+                        <h2 class="title-1" style="margin-bottom:var(--sp-lg)">📅 Booking Timeline</h2>
+                        <div id="timeline"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDEBAR -->
+                <div class="sticky-sidebar">
+                    <!-- Join / Pay Card -->
+                    <div class="card card-glow" id="actionCard"></div>
+
+                    <!-- Pool Stats -->
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Pool at a Glance</div>
+                        <div id="poolStats"></div>
+                    </div>
+
+                    <!-- Escrow -->
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-sm)">💳 Escrow Flow</div>
+                        <div class="escrow-bar" id="escrowBar"></div>
+                        <div id="escrowLegend"
+                            style="display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:.8rem"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOLD DEPOSIT MODAL -->
+    <div class="modal-overlay" id="holdModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="title-1">🔒 Secure Your Seat</h3>
+                <div class="modal-close" onclick="closeModal()" id="modalCloseBtn">✕</div>
+            </div>
+            <div id="modalPoolName" style="color:var(--c-text-2);margin-bottom:var(--sp-lg)"></div>
+            <div class="card card-elevated" style="margin-bottom:var(--sp-lg)">
+                <div
+                    style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--c-border);font-size:.9rem">
+                    <span class="label" style="color:var(--c-text-2)">Trip Price (est.)</span><span id="mTotal"
+                        style="font-weight:700"></span></div>
+                <div
+                    style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--c-border);font-size:.9rem">
+                    <span style="color:var(--c-text-2)">Hold Deposit (15%)</span><span id="mHold"
+                        style="font-weight:700;color:var(--c-warning)"></span></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem"><span
+                        style="color:var(--c-text-2)">Balance on confirmation</span><span id="mBalance"
+                        style="font-weight:700;color:var(--c-primary)"></span></div>
+            </div>
+            <div class="card"
+                style="background:rgba(0,201,167,.05);border-color:rgba(0,201,167,.2);margin-bottom:var(--sp-lg);font-size:.85rem;color:var(--c-text-2);line-height:1.6">
+                ✅ Funds held in escrow · 100% refund if pool doesn't fill · Seat reserved for you
+            </div>
+            <div class="form-group" style="margin-bottom:var(--sp-lg)">
+                <label class="form-label">Card Number</label>
+                <input class="form-input" placeholder="4242 4242 4242 4242" />
+            </div>
+            <div class="grid-2" style="margin-bottom:var(--sp-lg)">
+                <div class="form-group"><label class="form-label">Expiry</label><input class="form-input"
+                        placeholder="MM/YY" /></div>
+                <div class="form-group"><label class="form-label">CVV</label><input class="form-input"
+                        placeholder="•••" /></div>
+            </div>
+            <button class="btn btn-primary w-full btn-lg" onclick="processPayment()">Pay Hold Deposit <span
+                    id="mHoldBtn"></span></button>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const poolId = params.get('id') || 'p1';
+        const pool = demandPools.find(p => p.id === poolId) || demandPools[0];
+        const poolProposals = proposals.filter(p => p.poolId === pool.id);
+        const pct = getFillPercent(pool.current, pool.min);
+        const isMember = myDemandCards.some(c => c.poolId === pool.id);
+
+        // Render Header
+        document.getElementById('poolHeader').innerHTML = `
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:var(--sp-lg)">
+    <div>
+      <div style="display:flex;align-items:center;gap:var(--sp-sm);flex-wrap:wrap;margin-bottom:8px">
+        <h1 class="display-2">${pool.emoji} ${pool.destination}</h1>
+        <span class="badge badge-${getStatusColor(pool.status)}">${getStatusLabel(pool.status)}</span>
+        ${isMember ? '<span class="badge badge-accent">You\'re In! 🎉</span>' : ''}
+      </div>
+      <div style="display:flex;gap:var(--sp-lg);flex-wrap:wrap;color:var(--c-text-2);font-size:.9rem">
+        <span>📅 ${formatDate(pool.dateStart)} – ${formatDate(pool.dateEnd)}</span>
+        <span>🏷️ ${pool.tripType}</span>
+        <span>💰 ${formatINR(pool.budgetMin)} – ${formatINR(pool.budgetMax)}</span>
+        <span>⏰ ${pool.daysLeft} days left to join</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--sp-lg)">
+    ${pool.tags.map(t => `<span class="feature-chip">${t}</span>`).join('')}
+  </div>
+  ${renderFillBar(pool.current, pool.min, pool.max)}
+`;
+
+        // Proposals
+        document.getElementById('proposalCount').textContent = poolProposals.length + ' proposal' + (poolProposals.length !== 1 ? 's' : '');
+        if (poolProposals.length) {
+            document.getElementById('noProposals').style.display = 'none';
+            const op = operators.find(o => o.id === poolProposals[0].operatorId);
+            document.getElementById('proposalsGrid').innerHTML = poolProposals.map((pr, i) => {
+                const o = operators.find(x => x.id === pr.operatorId);
+                const tierColors = { premium: 'gold', verified: 'primary', basic: 'neutral' };
+                return `
+    <div class="card proposal-card" style="margin-bottom:var(--sp-md)">
+      <div style="display:flex;align-items:center;gap:var(--sp-sm);margin-bottom:var(--sp-md)">
+        <div class="proposal-rank ${i === 0 ? 'gold-rank' : 'silver-rank'}">#${i + 1}</div>
+        <div class="avatar" style="background:${o.color}22;color:${o.color};font-weight:800;border:2px solid ${o.color}44">${o.avatar}</div>
+        <div>
+          <div style="font-weight:700">${o.name}</div>
+          <span class="badge badge-${tierColors[o.tier]}">${o.badge}</span>
+        </div>
+        <div class="stars" style="margin-left:auto">★ ${o.rating}</div>
+      </div>
+      <div class="title-2" style="margin-bottom:4px">${pr.title}</div>
+      <div class="proposal-price">${formatINR(pr.pricePerSeat)} <span>/ person</span></div>
+      <div class="proposal-features">
+        ${pr.inclusions.map(inc => `<div class="feature-chip">✓ ${inc}</div>`).join('')}
+      </div>
+      <div style="background:var(--c-surface);border-radius:var(--r-sm);padding:var(--sp-md);margin:var(--sp-md) 0;font-size:.85rem;color:var(--c-text-2);border:1px solid var(--c-border)">
+        <div style="font-weight:600;color:var(--c-text);margin-bottom:6px">📋 Itinerary Overview</div>
+        ${pr.itinerary}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;gap:var(--sp-md)">
+          <div><div class="caption">Departure</div><div style="font-weight:600">${formatDateShort(pr.departureDates[0])}</div></div>
+          <div><div class="caption">Seats</div><div style="font-weight:600">${pr.seatsOffered} available</div></div>
+          <div><div class="caption">Community Votes</div><div style="font-weight:600;color:var(--c-primary)">👍 ${pr.votes}</div></div>
+        </div>
+        <div style="display:flex;gap:var(--sp-sm)">
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Upvoted! Others will see your preference.','success')">👍 Vote</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Chat with operator opened','info')">💬 Ask</button>
+          <button class="btn btn-primary btn-sm" onclick="openHoldModal(${pr.pricePerSeat},'${pr.title}')">Book Seat</button>
+        </div>
+      </div>
+    </div>`;
+            }).join('');
+        }
+
+        // Members
+        document.getElementById('membersList').innerHTML = `
+  <p style="font-size:.85rem;color:var(--c-text-3);margin-bottom:var(--sp-md)">Members are anonymized until booking is confirmed</p>
+  ${pool.members.map((m, i) => `
+  <div class="member-row">
+    <div class="avatar" style="background:${m.color}22;color:${m.color};font-weight:800;border:2px solid ${m.color}44">${m.initials}</div>
+    <div style="flex:1"><div style="font-weight:600">Traveler ${i + 1}</div><div style="font-size:.8rem;color:var(--c-text-3)">Joined pool</div></div>
+    ${isMember && i === 0 ? '<span class="badge badge-accent">You</span>' : '<span class="badge badge-neutral">Anonymous</span>'}
+  </div>`).join('')}
+  ${pool.current > pool.members.length ? `<div style="text-align:center;padding:var(--sp-sm);color:var(--c-text-3);font-size:.85rem">+${pool.current - pool.members.length} more travelers anonymized</div>` : ''}
+`;
+
+        // Timeline
+        const tlItems = [
+            { done: true, current: false, icon: '✓', title: 'Pool Created', desc: 'First traveler posted demand card' },
+            { done: pct > 0, current: pct < 50, icon: pct >= 50 ? '✓' : '◉', title: 'Forming Phase', desc: `${pool.current}/${pool.min} travelers joined` },
+            { done: pool.proposals > 0, current: pool.proposals > 0 && pool.status === 'proposal_open', icon: pool.proposals > 0 ? '✓' : '3', title: 'Operators Alerted', desc: pool.proposals > 0 ? `${pool.proposals} proposals submitted` : 'Awaiting soft threshold (4+ members)' },
+            { done: pool.status === 'locked', current: false, icon: '4', title: 'Pool Locked 🔒', desc: pool.status === 'locked' ? 'All seats filled — payments collected' : 'Awaiting full group' },
+            { done: false, current: false, icon: '✈', title: 'Trip Departs', desc: formatDate(pool.dateStart) },
+        ];
+        document.getElementById('timeline').innerHTML = tlItems.map(t => `
+  <div class="timeline-item">
+    <div class="timeline-dot ${t.done ? 'done' : t.current ? 'current' : ''}">${t.icon}</div>
+    <div style="padding-bottom:var(--sp-md)">
+      <div style="font-weight:600;font-size:.9rem">${t.title}</div>
+      <div style="font-size:.8rem;color:var(--c-text-2);margin-top:2px">${t.desc}</div>
+    </div>
+  </div>`).join('');
+
+        // Action Card
+        const isLocked = pool.status === 'locked';
+        document.getElementById('actionCard').innerHTML = isLocked ? `
+  <div style="text-align:center;padding:var(--sp-md)">
+    <div style="font-size:2.5rem;margin-bottom:8px">🔒</div>
+    <div class="title-2">Pool is Locked</div>
+    <p style="color:var(--c-text-2);font-size:.9rem;margin-top:8px">This pool is full. Join the waitlist or explore similar pools.</p>
+    <button class="btn btn-ghost w-full" style="margin-top:var(--sp-md)" onclick="showToast('Added to waitlist! We\'ll notify you if a seat opens.','success')">🔔 Join Waitlist</button>
+    <a href="traveler-dashboard.html" class="btn btn-primary w-full" style="margin-top:8px">Find Similar Pools</a>
+  </div>
+` : isMember ? `
+  <div style="text-align:center;padding:var(--sp-sm)">
+    <div style="font-size:2.5rem;margin-bottom:8px">🎉</div>
+    <div class="title-2">You're in this pool!</div>
+    <p style="color:var(--c-text-2);font-size:.9rem;margin-top:8px">Once the pool fills and you select a proposal, pay your hold deposit to confirm your seat.</p>
+    ${poolProposals.length ? `<button class="btn btn-primary w-full" style="margin-top:var(--sp-md)" onclick="openHoldModal(${poolProposals[0].pricePerSeat},'${poolProposals[0].title}')">Pay Hold Deposit (15%)</button>` : '<div class="btn btn-ghost w-full" style="margin-top:var(--sp-md);cursor:default">Awaiting Proposals…</div>'}
+  </div>
+` : `
+  <div style="padding:var(--sp-sm)">
+    <div class="title-2" style="margin-bottom:8px">Join This Pool</div>
+    <p style="color:var(--c-text-2);font-size:.875rem;margin-bottom:var(--sp-md)">No payment required to join. Pay a 15% hold deposit only when you select an operator proposal.</p>
+    <div style="background:rgba(0,201,167,.08);border:1px solid rgba(0,201,167,.2);border-radius:var(--r-sm);padding:10px;margin-bottom:var(--sp-md);font-size:.85rem">
+      <div style="font-weight:600;color:var(--c-primary)">Pool filling fast!</div>
+      <div style="color:var(--c-text-2)">${pool.min - pool.current} more seats needed to unlock operator proposals</div>
+    </div>
+    <button class="btn btn-primary w-full btn-lg" onclick="joinPool()">Join Pool — Free</button>
+    <div style="text-align:center;margin-top:8px;font-size:.8rem;color:var(--c-text-3)">No credit card · Cancel anytime before hold deposit</div>
+  </div>
+`;
+
+        // Pool Stats
+        document.getElementById('poolStats').innerHTML = [
+            ['Destination', pool.destination], ['Trip Type', pool.tripType],
+            ['Dates', formatDateShort(pool.dateStart) + ' – ' + formatDateShort(pool.dateEnd)],
+            ['Flex Window', '±' + pool.flexDays + ' days'], ['Budget Range', formatINR(pool.budgetMin) + ' – ' + formatINR(pool.budgetMax)],
+            ['Seats: Current', pool.current + ' / ' + pool.max], ['Min to Unlock', pool.min + ' travelers'],
+            ['Days Left', pool.daysLeft + ' days']
+        ].map(([l, v]) => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--c-border);font-size:.875rem"><span style="color:var(--c-text-2)">${l}</span><span style="font-weight:600">${v}</span></div>`).join('');
+
+        // Escrow Bar
+        const paidPct = isMember ? 15 : 0;
+        const escrowPct = 75;
+        const releasePct = 100 - paidPct - escrowPct;
+        document.getElementById('escrowBar').innerHTML = `
+  <div style="width:${paidPct}%;background:var(--c-warning);color:#080c14">Hold</div>
+  <div style="width:${escrowPct}%;background:var(--c-primary);color:#080c14">Escrow</div>
+  <div style="width:${releasePct}%;background:var(--c-surface-2);color:var(--c-text-3)">Post-trip</div>`;
+        document.getElementById('escrowLegend').innerHTML = `
+  <div style="display:flex;justify-content:space-between"><span style="color:var(--c-warning)">⬤ Hold (15%)</span><span>${formatINR(Math.round(pool.budgetMin * 0.15))} – ${formatINR(Math.round(pool.budgetMax * 0.15))}</span></div>
+  <div style="display:flex;justify-content:space-between"><span style="color:var(--c-primary)">⬤ Escrow (75%)</span><span>Released at trip start</span></div>
+  <div style="display:flex;justify-content:space-between"><span style="color:var(--c-text-3)">⬤ Post-trip (10%)</span><span>After dispute window</span></div>`;
+
+        function joinPool() {
+            showToast('🎉 You\'ve joined the pool! Set up alerts to track operator proposals.', 'success', 5000);
+            setTimeout(() => window.location.reload(), 2500);
+        }
+
+        function openHoldModal(price, title) {
+            const hold = Math.round(price * 0.15);
+            document.getElementById('modalPoolName').textContent = '📍 ' + title;
+            document.getElementById('mTotal').textContent = formatINR(price);
+            document.getElementById('mHold').textContent = formatINR(hold);
+            document.getElementById('mBalance').textContent = formatINR(price - hold);
+            document.getElementById('mHoldBtn').textContent = formatINR(hold);
+            document.getElementById('holdModal').classList.add('open');
+        }
+        function closeModal() { document.getElementById('holdModal').classList.remove('open'); }
+        function processPayment() {
+            closeModal();
+            showToast('✅ Hold deposit paid! Your seat is reserved. We\'ll notify you when the pool locks.', 'success', 6000);
+        }
+        document.getElementById('holdModal').addEventListener('click', e => { if (e.target.id === 'holdModal') closeModal(); });
+    </script>
+</body>
+
+</html>

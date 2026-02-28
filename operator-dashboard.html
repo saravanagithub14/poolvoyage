@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operator Dashboard — PoolVoyage</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+        .op-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--sp-md);
+            margin-bottom: var(--sp-xl);
+        }
+
+        .radar-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(0, 201, 167, .07) 0%, transparent 60%), radial-gradient(ellipse at 70% 50%, rgba(124, 58, 237, .07) 0%, transparent 60%);
+        }
+
+        .alert-pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        .lead-row {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--sp-md);
+            padding: var(--sp-md) 0;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .lead-row:last-child {
+            border-bottom: none;
+        }
+
+        .match-ring {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        .revenue-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 80px;
+        }
+
+        .rev-bar {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            background: var(--c-primary);
+            opacity: .7;
+            transition: opacity var(--t-fast);
+            cursor: pointer;
+        }
+
+        .rev-bar:hover {
+            opacity: 1;
+        }
+
+        .rev-label {
+            font-size: .65rem;
+            color: var(--c-text-3);
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        @media(max-width:1024px) {
+            .op-stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:768px) {
+            .op-stats {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="nav-logo-icon">PV</div>
+                <div class="nav-logo-text">Pool<span class="gradient-text">Voyage</span></div>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link" data-page="index.html">Explore</a>
+                <a href="traveler-dashboard.html" class="nav-link" data-page="traveler-dashboard.html">Traveler
+                    Portal</a>
+                <a href="operator-dashboard.html" class="nav-link active" data-page="operator-dashboard.html">Operator
+                    Portal</a>
+            </div>
+            <div class="nav-actions">
+                <div class="badge badge-gold">🏆 Trusted Operator</div>
+                <div class="avatar"
+                    style="background:#00c9a722;color:#00c9a7;font-weight:800;border:2px solid #00c9a744">HT</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div
+                style="padding:var(--sp-md);background:rgba(0,201,167,.08);border-radius:var(--r-md);border:1px solid rgba(0,201,167,.2);margin-bottom:var(--sp-md)">
+                <div style="font-weight:700">Himalayan Trails Co.</div>
+                <div class="badge badge-gold" style="margin-top:4px">🏆 Trusted Operator</div>
+                <div style="font-size:.8rem;color:var(--c-text-2);margin-top:6px">4.9 ★ · 234 trips · Responds &lt;2 hrs
+                </div>
+            </div>
+            <div class="sidebar-label">Demand Radar</div>
+            <a href="operator-dashboard.html" class="sidebar-link active">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4l3 3" />
+                </svg>
+                Live Pool Alerts
+                <span class="sidebar-badge">3</span>
+            </a>
+            <a href="operator-dashboard.html#proposals" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                My Proposals
+                <span class="sidebar-badge">5</span>
+            </a>
+            <a href="operator-submit.html" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M12 4v16m8-8H4" />
+                </svg>
+                Submit Proposal
+            </a>
+            <div class="sidebar-label">Business</div>
+            <a href="#" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Analytics
+            </a>
+            <a href="#" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                Settlements
+            </a>
+            <a href="#" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Profile & Documents
+            </a>
+            <a href="index.html" class="sidebar-link">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                View Traveler Side
+            </a>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <div
+                style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--sp-xl);flex-wrap:wrap;gap:16px">
+                <div>
+                    <div class="caption">Operator HQ</div>
+                    <h1 class="display-2">Demand <span class="gradient-text">Radar</span></h1>
+                    <p style="color:var(--c-text-2);margin-top:6px">3 new pool alerts in your region. Act fast — pools
+                        fill within days.</p>
+                </div>
+                <div style="display:flex;gap:var(--sp-sm)">
+                    <button class="btn btn-ghost" onclick="showToast('Subscription settings updated','success')">Region
+                        Settings</button>
+                    <a href="operator-submit.html" class="btn btn-primary">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M12 4v16m8-8H4" />
+                        </svg>
+                        Submit Proposal
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="op-stats">
+                <div class="card stat-card">
+                    <div style="font-size:1.5rem">📡</div>
+                    <div class="stat-value gradient-text" id="opStatLeads">0</div>
+                    <div class="stat-label">Pool Leads (30d)</div>
+                    <div class="stat-delta up">↑ 12 this week</div>
+                </div>
+                <div class="card stat-card">
+                    <div style="font-size:1.5rem">📄</div>
+                    <div class="stat-value" style="color:var(--c-accent)" id="opStatProps">0</div>
+                    <div class="stat-label">Active Proposals</div>
+                    <div class="stat-delta up">2 awaiting votes</div>
+                </div>
+                <div class="card stat-card">
+                    <div style="font-size:1.5rem">🏆</div>
+                    <div class="stat-value" style="color:var(--c-gold)" id="opStatWon">0</div>
+                    <div class="stat-label">Pools Won (Total)</div>
+                    <div class="stat-delta up">↑ 48.9% win rate</div>
+                </div>
+                <div class="card stat-card">
+                    <div style="font-size:1.5rem">💰</div>
+                    <div class="stat-value" style="color:var(--c-success)" id="opStatRev">₹0</div>
+                    <div class="stat-label">Revenue (YTD)</div>
+                    <div class="stat-delta up">↑ 23% vs last year</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs" data-tab-group="opMain" style="margin-bottom:var(--sp-xl)">
+                <button class="tab-btn active" data-tab-btn="opMain">📡 Live Pool Alerts (3)</button>
+                <button class="tab-btn" data-tab-btn="opMain">📄 My Proposals (5)</button>
+                <button class="tab-btn" data-tab-btn="opMain">📊 Performance</button>
+            </div>
+
+            <!-- TAB 1: RADAR -->
+            <div class="tab-content active" data-tab-pane="opMain">
+                <div class="card radar-card" style="margin-bottom:var(--sp-lg);padding:var(--sp-lg)">
+                    <div class="radar-bg"></div>
+                    <div style="position:relative">
+                        <div style="display:flex;align-items:center;gap:var(--sp-sm);margin-bottom:var(--sp-sm)">
+                            <div class="live-dot alert-pulse"></div>
+                            <span class="title-3">Live Demand Radar — Your Regions</span>
+                            <span class="badge badge-primary" style="margin-left:auto">Ladakh · Manali · Spiti</span>
+                        </div>
+                        <p style="font-size:.875rem;color:var(--c-text-2)">Pools below have crossed the 4-traveler soft
+                            threshold. You can submit a proposal to win these groups.</p>
+                    </div>
+                </div>
+                <div id="radarPools"></div>
+            </div>
+
+            <!-- TAB 2: MY PROPOSALS -->
+            <div class="tab-content" data-tab-pane="opMain">
+                <div id="myProposals"></div>
+            </div>
+
+            <!-- TAB 3: PERFORMANCE -->
+            <div class="tab-content" data-tab-pane="opMain">
+                <div class="grid-2" style="gap:var(--sp-lg)">
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Revenue (Last 6 Months)</div>
+                        <div class="revenue-chart" id="revChart"></div>
+                        <div style="display:flex;justify-content:space-around;margin-top:4px" id="revLabels"></div>
+                    </div>
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Key Metrics</div>
+                        ${[['Conversion Rate','48.9%','↑ 5% vs last month','success'],['Avg. Group Size','9.2
+                        travelers','Healthy for margins','primary'],['Top Destination','Ladakh Circuit','20 pools
+                        won','gold'],['Avg. Response Time','1.8 hrs','Below 2hr target ✓','success'],['Cancelation
+                        Rate','2.1%','Industry avg: 5%','success'],['Review Score','4.9 / 5.0','Based on 234
+                        reviews','gold']].map(([l,v,d,c])=>`
+                        <div
+                            style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--c-border)">
+                            <div>
+                                <div style="font-size:.875rem;color:var(--c-text-2)">${l}</div>
+                                <div style="font-size:.8rem;color:var(--c-text-3);margin-top:2px">${d}</div>
+                            </div>
+                            <div style="font-weight:700;color:var(--c-${c})">${v}</div>
+                        </div>`).join('')}
+                    </div>
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Verification Status</div>
+                        ${[['Business Registration','Verified ✓','success'],['Trade License','Verified
+                        ✓','success'],['Liability Insurance','Verified ✓','success'],['Security Deposit','₹25,000
+                        held','warning'],['Client References','3/3 verified','success']].map(([l,v,c])=>`
+                        <div
+                            style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--c-border);font-size:.875rem">
+                            <span style="color:var(--c-text-2)">${l}</span>
+                            <span style="font-weight:600;color:var(--c-${c})">${v}</span>
+                        </div>`).join('')}
+                    </div>
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Upcoming Trips</div>
+                        <div style="display:flex;flex-direction:column;gap:var(--sp-sm)">
+                            <div
+                                style="padding:12px;background:rgba(0,201,167,.06);border-radius:var(--r-sm);border:1px solid rgba(0,201,167,.2)">
+                                <div style="font-weight:600">Ladakh Circuit — 9 pax</div>
+                                <div style="font-size:.8rem;color:var(--c-text-2)">Jun 10 · ₹3,46,500 total</div>
+                                <div class="progress-wrap" style="margin-top:8px;height:4px">
+                                    <div class="progress-bar" style="width:90%"></div>
+                                </div>
+                            </div>
+                            <div
+                                style="padding:12px;background:var(--c-surface);border-radius:var(--r-sm);border:1px solid var(--c-border)">
+                                <div style="font-weight:600">Manali Snow Camp — 7 pax</div>
+                                <div style="font-size:.8rem;color:var(--c-text-2)">Jul 5 · ₹1,89,000 total</div>
+                                <div class="progress-wrap" style="margin-top:8px;height:4px">
+                                    <div class="progress-bar accent" style="width:65%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Stats
+            setTimeout(() => {
+                animateCounter(document.getElementById('opStatLeads'), operatorStats.totalLeads);
+                animateCounter(document.getElementById('opStatProps'), operatorStats.activeProposals);
+                animateCounter(document.getElementById('opStatWon'), operatorStats.wonPools);
+                animateCounter(document.getElementById('opStatRev'), operatorStats.revenue, '₹');
+            }, 300);
+
+            // Radar pools
+            document.getElementById('radarPools').innerHTML = operatorPools.map(pool => {
+                const pct = getFillPercent(pool.current, pool.min);
+                const matchColor = pool.matchScore >= 90 ? 'primary' : pool.matchScore >= 70 ? 'warning' : 'neutral';
+                return `
+    <div class="card lead-row" style="display:flex;flex-direction:column;gap:var(--sp-md);margin-bottom:var(--sp-md)">
+      <div style="display:flex;align-items:flex-start;gap:var(--sp-md);flex-wrap:wrap">
+        <div class="match-ring" style="background:rgba(0,201,167,.1);color:var(--c-primary);border:2px solid rgba(0,201,167,.3)">${pool.matchScore}%</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:var(--sp-sm);flex-wrap:wrap;margin-bottom:6px">
+            <div class="title-2">${pool.emoji} ${pool.destination}</div>
+            <span class="badge badge-${getStatusColor(pool.status)}">${getStatusLabel(pool.status)}</span>
+            <span class="badge badge-${matchColor}">Match: ${pool.matchScore}%</span>
+          </div>
+          <div style="display:flex;gap:var(--sp-lg);color:var(--c-text-2);font-size:.875rem;flex-wrap:wrap">
+            <span>📅 ${formatDateShort(pool.dateStart)} – ${formatDateShort(pool.dateEnd)}</span>
+            <span>👥 ${pool.current} travelers</span>
+            <span>💰 ${formatINR(pool.budgetMin)} – ${formatINR(pool.budgetMax)}</span>
+            <span>🗺️ ${pool.distance}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--sp-sm);flex-shrink:0">
+          <a href="pool-detail.html?id=${pool.id}" class="btn btn-ghost btn-sm">View Pool</a>
+          <a href="operator-submit.html?pool=${pool.id}" class="btn btn-primary btn-sm">
+            Submit Proposal
+          </a>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:6px">
+          <span style="color:var(--c-text-2)">${pool.current} / ${pool.min} travelers (need ${Math.max(0, pool.min - pool.current)} more)</span>
+          <span style="font-weight:700;color:${pct >= 100 ? 'var(--c-gold)' : pct >= 60 ? 'var(--c-primary)' : 'var(--c-accent)'}">${pct}% filled</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar ${pct >= 100 ? 'gold' : pct >= 60 ? '' : 'accent'}" style="width:${pct}%"></div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${pool.tags.map(t => `<span class="feature-chip">${t}</span>`).join('')}</div>
+    </div>`;
+            }).join('');
+
+            // My Proposals
+            document.getElementById('myProposals').innerHTML = proposals.map((pr, i) => {
+                const pool = demandPools.find(p => p.id === pr.poolId);
+                const o = operators.find(x => x.id === pr.operatorId);
+                return `
+    <div class="card" style="margin-bottom:var(--sp-md)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-md);margin-bottom:var(--sp-md)">
+        <div>
+          <div class="title-2">${pr.title}</div>
+          <div style="color:var(--c-text-2);font-size:.875rem;margin-top:4px">For: ${pool ? pool.emoji + ' ' + pool.destination : 'Pool'} · ${pool ? formatDateShort(pool.dateStart) : '—'}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge badge-success">Active</span>
+          <span style="font-weight:700;color:var(--c-primary);font-size:1.1rem">${formatINR(pr.pricePerSeat)}</span>
+          <span style="color:var(--c-text-3);font-size:.85rem">/ person</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:var(--sp-lg);margin-bottom:var(--sp-md);flex-wrap:wrap">
+        <div><div class="caption">Votes</div><div style="font-weight:700;color:var(--c-primary)">👍 ${pr.votes}</div></div>
+        <div><div class="caption">Seats Offered</div><div style="font-weight:700">${pr.seatsOffered}</div></div>
+        <div><div class="caption">Total Revenue (est.)</div><div style="font-weight:700;color:var(--c-success)">${formatINR(pr.pricePerSeat * (pool ? pool.current : 8))}</div></div>
+      </div>
+      <div style="display:flex;gap:var(--sp-sm)">
+        <a href="pool-detail.html?id=${pr.poolId}" class="btn btn-ghost btn-sm">View Pool</a>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Proposal editor coming soon','info')">Edit Proposal</button>
+        <button class="btn btn-danger btn-sm" onclick="showToast('Proposal withdrawn','warning')">Withdraw</button>
+      </div>
+    </div>`;
+            }).join('');
+
+            // Revenue chart
+            const revData = [28, 42, 35, 67, 81, 92];
+            const months = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
+            const maxRev = Math.max(...revData);
+            document.getElementById('revChart').innerHTML = revData.map((v, i) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">
+      <div class="rev-bar" style="height:${(v / maxRev) * 100}%;width:100%;background:${i === revData.length - 1 ? 'var(--c-primary)' : 'var(--c-primary)'}" title="₹${(v * 5000).toLocaleString('en-IN')}"></div>
+    </div>`).join('');
+            document.getElementById('revLabels').innerHTML = months.map(m => `<div class="rev-label" style="flex:1">${m}</div>`).join('');
+        });
+    </script>
+</body>
+
+</html>

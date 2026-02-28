@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Proposal — PoolVoyage Operator</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+        .submit-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: var(--sp-xl);
+        }
+
+        .sticky-preview {
+            position: sticky;
+            top: calc(65px + var(--sp-xl));
+        }
+
+        .inclusion-item {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            padding: 8px 12px;
+            background: rgba(0, 201, 167, .06);
+            border: 1px solid rgba(0, 201, 167, .2);
+            border-radius: var(--r-sm);
+            font-size: .875rem;
+        }
+
+        .inclusion-item .remove-tag {
+            cursor: pointer;
+            color: var(--c-text-3);
+            margin-left: auto;
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .inclusion-item .remove-tag:hover {
+            color: var(--c-danger);
+        }
+
+        .revenue-sim {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-sm);
+        }
+
+        .rev-sim-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--c-border);
+            font-size: .875rem;
+        }
+
+        .rev-sim-row:last-child {
+            border-bottom: none;
+        }
+
+        @media(max-width:900px) {
+            .submit-layout {
+                grid-template-columns: 1fr
+            }
+
+            .sticky-preview {
+                position: static
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="nav-logo-icon">PV</div>
+                <div class="nav-logo-text">Pool<span class="gradient-text">Voyage</span></div>
+            </a>
+            <div class="nav-links">
+                <a href="operator-dashboard.html" class="nav-link active">Operator Dashboard</a>
+            </div>
+            <div class="nav-actions">
+                <div class="badge badge-gold">🏆 Trusted Operator</div>
+                <div class="avatar"
+                    style="background:#00c9a722;color:#00c9a7;font-weight:800;border:2px solid #00c9a744">HT</div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top:65px">
+        <div class="container" style="padding-top:var(--sp-xl);padding-bottom:var(--sp-2xl)">
+            <a href="operator-dashboard.html"
+                style="color:var(--c-text-2);font-size:.9rem;display:inline-flex;align-items:center;gap:6px;margin-bottom:var(--sp-lg)">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Demand Radar
+            </a>
+
+            <!-- Pool Context Banner -->
+            <div class="card card-glow" style="margin-bottom:var(--sp-xl)">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px">
+                    <div>
+                        <div class="caption" style="margin-bottom:6px">Submitting proposal for</div>
+                        <div style="display:flex;align-items:center;gap:var(--sp-sm)">
+                            <h2 class="title-1" id="poolContextTitle">❄️ Ladakh Circuit</h2>
+                            <span class="badge badge-primary" id="poolContextStatus">Proposals Open</span>
+                        </div>
+                        <div style="display:flex;gap:var(--sp-lg);margin-top:8px;color:var(--c-text-2);font-size:.875rem;flex-wrap:wrap"
+                            id="poolContextMeta"></div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="caption">Your Match Score</div>
+                        <div
+                            style="font-family:var(--font-display);font-size:2rem;font-weight:800;color:var(--c-primary)">
+                            96%</div>
+                        <div style="font-size:.8rem;color:var(--c-text-3)">Excellent match</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-layout">
+                <!-- FORM -->
+                <div>
+                    <div class="card card-padding-lg" style="margin-bottom:var(--sp-md)">
+                        <h2 class="title-1" style="margin-bottom:var(--sp-lg)">✍️ Proposal Details</h2>
+
+                        <div class="form-group" style="margin-bottom:var(--sp-md)">
+                            <label class="form-label">Trip Title *</label>
+                            <input class="form-input" id="tripTitle"
+                                placeholder="e.g., Ultimate Ladakh Expedition — 12 Days" oninput="updatePreview()" />
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:var(--sp-md)">
+                            <div class="form-group">
+                                <label class="form-label">Price Per Person (₹) *</label>
+                                <input class="form-input" type="number" id="pricePerSeat" placeholder="38500"
+                                    oninput="updateCalc()" />
+                                <div class="form-hint">After platform commission (8–12%) deducted</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Seats Available *</label>
+                                <input class="form-input" type="number" id="seatsOffered" placeholder="12"
+                                    oninput="updateCalc()" />
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:var(--sp-md)">
+                            <div class="form-group">
+                                <label class="form-label">Departure Date *</label>
+                                <input class="form-input" type="date" id="depDate" min="2026-03-01" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Return Date *</label>
+                                <input class="form-input" type="date" id="retDate" min="2026-03-01" />
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:var(--sp-md)">
+                            <label class="form-label">Trip Highlights (3 bullet points)</label>
+                            <input class="form-input" style="margin-bottom:8px"
+                                placeholder="e.g., Pangong Lake sunrise photography" id="h1" />
+                            <input class="form-input" style="margin-bottom:8px"
+                                placeholder="e.g., Khardung La Pass drive" id="h2" />
+                            <input class="form-input" placeholder="e.g., Nubra Valley camel ride" id="h3" />
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:var(--sp-md)">
+                            <label class="form-label">Itinerary Overview</label>
+                            <textarea class="form-textarea" id="itinerary" rows="4"
+                                placeholder="Day 1: Leh Arrival → Acclimatization&#10;Day 2–3: Local sightseeing…"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Inclusions -->
+                    <div class="card card-padding-lg" style="margin-bottom:var(--sp-md)">
+                        <h2 class="title-2" style="margin-bottom:var(--sp-md)">📦 What's Included</h2>
+                        <div class="form-group" style="margin-bottom:var(--sp-md)">
+                            <div style="display:flex;gap:var(--sp-sm)">
+                                <input class="form-input" id="inclusionInput"
+                                    placeholder="e.g., All Meals, Transport, Permits…"
+                                    onkeydown="if(event.key==='Enter'){addInclusion();event.preventDefault()}" />
+                                <button class="btn btn-ghost" onclick="addInclusion()">+ Add</button>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:var(--sp-sm)" id="inclusionsList"></div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-sm)">
+                            ${['Hotels & Camping','All Meals','AC Transport','Jeep Safari','Entry Permits','Local
+                            Guide','First Aid','Breakfast Only','Dinner Only','Snorkeling Gear'].map(t=>`<button
+                                class="feature-chip" onclick="quickInclusion('${t}')">${t}</button>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Pricing Terms -->
+                    <div class="card card-padding-lg" style="margin-bottom:var(--sp-md)">
+                        <h2 class="title-2" style="margin-bottom:var(--sp-md)">📋 Pricing & Terms</h2>
+                        <div class="grid-2" style="margin-bottom:var(--sp-md)">
+                            <div class="form-group">
+                                <label class="form-label">Cancellation Policy</label>
+                                <select class="form-select" id="cancelPolicy">
+                                    <option>Strict (0% refund &lt;14 days)</option>
+                                    <option selected>Moderate (50% refund &lt;14 days)</option>
+                                    <option>Flexible (75% refund &lt;7 days)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Payment Terms</label>
+                                <select class="form-select">
+                                    <option selected>Standard Escrow (Platform)</option>
+                                    <option>Direct (Premium Operators Only)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Special Notes for Travelers</label>
+                            <textarea class="form-textarea" rows="3"
+                                placeholder="e.g., Altitude sickness precautions, fitness level required, what to pack…"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div style="display:flex;gap:var(--sp-md);justify-content:flex-end">
+                        <button class="btn btn-ghost btn-lg" onclick="saveDraft()">💾 Save Draft</button>
+                        <button class="btn btn-primary btn-lg" onclick="submitProposal()">
+                            🚀 Submit Proposal
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PREVIEW SIDEBAR -->
+                <div class="sticky-preview">
+                    <!-- Revenue Simulator -->
+                    <div class="card card-glow" style="margin-bottom:var(--sp-md)">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">💰 Revenue Simulator</div>
+                        <div class="revenue-sim" id="revSim">
+                            <div class="rev-sim-row"><span style="color:var(--c-text-2)">Price Per Seat</span><span
+                                    style="font-weight:700">—</span></div>
+                            <div class="rev-sim-row"><span style="color:var(--c-text-2)">× Current Pool Size</span><span
+                                    style="font-weight:700">7 travelers</span></div>
+                            <div class="rev-sim-row"><span style="color:var(--c-text-2)">Gross Revenue</span><span
+                                    style="font-weight:700">—</span></div>
+                            <div class="rev-sim-row"><span style="color:var(--c-warning)">Platform Fee (8%)</span><span
+                                    style="font-weight:700;color:var(--c-warning)">—</span></div>
+                            <div class="rev-sim-row" style="border:none"><span
+                                    style="color:var(--c-success);font-weight:700">Your Net Revenue</span><span
+                                    style="font-weight:800;color:var(--c-success);font-size:1.1rem"
+                                    id="netRevDisplay">—</span></div>
+                        </div>
+                        <div
+                            style="margin-top:var(--sp-sm);padding:8px;background:rgba(247,201,72,.06);border-radius:var(--r-sm);border:1px solid rgba(247,201,72,.2);font-size:.8rem;color:var(--c-gold)">
+                            💡 At 12 seats (max): <span id="maxRevDisplay">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Proposal Preview -->
+                    <div class="card">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Proposal Preview</div>
+                        <div id="prevPriceDisp"
+                            style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--c-primary);margin-bottom:4px">
+                            ₹—</div>
+                        <div style="font-size:.85rem;color:var(--c-text-2);margin-bottom:var(--sp-md)">per person</div>
+                        <div id="prevTitleDisp"
+                            style="font-weight:600;margin-bottom:var(--sp-sm);color:var(--c-text-3)">Enter a title to
+                            preview…</div>
+                        <div id="prevIncDisp" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp-md)">
+                        </div>
+                        <div style="font-size:.8rem;color:var(--c-text-2)">
+                            <div style="margin-bottom:4px">by <strong>Himalayan Trails Co.</strong></div>
+                            <div class="badge badge-gold">🏆 Trusted · 4.9 ★ · 234 trips</div>
+                        </div>
+                    </div>
+
+                    <!-- Tips -->
+                    <div class="card" style="margin-top:var(--sp-md)">
+                        <div class="caption" style="margin-bottom:var(--sp-sm)">💡 Proposal Tips</div>
+                        <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem;color:var(--c-text-2)">
+                            <div>✅ Price within the pool's budget range for higher acceptance</div>
+                            <div>✅ More inclusions = higher community vote rank</div>
+                            <div>✅ Detailed itinerary builds trust and conversions</div>
+                            <div>✅ Respond to traveler questions within 2 hours</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal" style="text-align:center">
+            <div style="font-size:4rem;margin-bottom:var(--sp-md)">🎉</div>
+            <h2 class="title-1" style="margin-bottom:var(--sp-sm)">Proposal Submitted!</h2>
+            <p style="color:var(--c-text-2);margin-bottom:var(--sp-xl)">Your proposal has been submitted to the Ladakh
+                Circuit pool. 7 travelers will review and vote on your proposal within the next 48 hours.</p>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-sm)">
+                <a href="pool-detail.html?id=p1" class="btn btn-primary btn-lg w-full">View in Pool</a>
+                <a href="operator-dashboard.html" class="btn btn-ghost btn-lg w-full">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let inclusions = ['Hotels & Camping', 'All Meals', 'Jeep Safari'];
+
+        const params = new URLSearchParams(window.location.search);
+        const targetPoolId = params.get('pool') || 'p1';
+        const targetPool = demandPools.find(p => p.id === targetPoolId) || demandPools[0];
+
+        // Fill pool context
+        document.getElementById('poolContextTitle').textContent = targetPool.emoji + ' ' + targetPool.destination;
+        document.getElementById('poolContextMeta').innerHTML = `
+  <span>📅 ${formatDate(targetPool.dateStart)} – ${formatDate(targetPool.dateEnd)}</span>
+  <span>👥 ${targetPool.current} travelers in pool</span>
+  <span>💰 ${formatINR(targetPool.budgetMin)} – ${formatINR(targetPool.budgetMax)} budget</span>`;
+
+        function renderInclusions() {
+            document.getElementById('inclusionsList').innerHTML = inclusions.map(inc => `
+    <div class="inclusion-item">✓ ${inc}<span class="remove-tag" onclick="removeInclusion('${inc}')">×</span></div>`).join('');
+            document.getElementById('prevIncDisp').innerHTML = inclusions.map(i => `<span class="feature-chip" style="font-size:.75rem">✓ ${i}</span>`).join('');
+        }
+
+        function addInclusion() {
+            const val = document.getElementById('inclusionInput').value.trim();
+            if (val && !inclusions.includes(val)) { inclusions.push(val); renderInclusions(); }
+            document.getElementById('inclusionInput').value = '';
+        }
+
+        function quickInclusion(tag) { if (!inclusions.includes(tag)) { inclusions.push(tag); renderInclusions(); } }
+        function removeInclusion(tag) { inclusions = inclusions.filter(i => i !== tag); renderInclusions(); }
+
+        function updateCalc() {
+            const price = parseInt(document.getElementById('pricePerSeat').value) || 0;
+            const seats = parseInt(document.getElementById('seatsOffered').value) || 0;
+            const commission = 0.08;
+            const gross = price * targetPool.current;
+            const fee = gross * commission;
+            const net = gross - fee;
+            const maxNet = (price * (seats || targetPool.max)) * (1 - commission);
+
+            document.getElementById('revSim').innerHTML = `
+    <div class="rev-sim-row"><span style="color:var(--c-text-2)">Price Per Seat</span><span style="font-weight:700">${price ? formatINR(price) : '—'}</span></div>
+    <div class="rev-sim-row"><span style="color:var(--c-text-2)">× Current Pool Size</span><span style="font-weight:700">${targetPool.current} travelers</span></div>
+    <div class="rev-sim-row"><span style="color:var(--c-text-2)">Gross Revenue</span><span style="font-weight:700">${price ? formatINR(gross) : '—'}</span></div>
+    <div class="rev-sim-row"><span style="color:var(--c-warning)">Platform Fee (8%)</span><span style="font-weight:700;color:var(--c-warning)">${price ? '− ' + formatINR(fee) : '—'}</span></div>
+    <div class="rev-sim-row" style="border:none"><span style="color:var(--c-success);font-weight:700">Your Net Revenue</span><span style="font-weight:800;color:var(--c-success);font-size:1.1rem">${price ? formatINR(net) : '—'}</span></div>`;
+            document.getElementById('maxRevDisplay').textContent = price && seats ? formatINR(maxNet) : '—';
+            document.getElementById('prevPriceDisp').textContent = price ? formatINR(price) : '₹—';
+        }
+
+        function updatePreview() {
+            const title = document.getElementById('tripTitle').value;
+            document.getElementById('prevTitleDisp').textContent = title || 'Enter a title to preview…';
+            document.getElementById('prevTitleDisp').style.color = title ? 'var(--c-text)' : 'var(--c-text-3)';
+        }
+
+        function saveDraft() { showToast('Draft saved! You can continue later from your dashboard.', 'success'); }
+
+        function submitProposal() {
+            const title = document.getElementById('tripTitle').value;
+            const price = document.getElementById('pricePerSeat').value;
+            if (!title) { showToast('Please enter a trip title', 'warning'); return; }
+            if (!price) { showToast('Please enter a price per seat', 'warning'); return; }
+            document.getElementById('successModal').classList.add('open');
+        }
+
+        document.addEventListener('DOMContentLoaded', renderInclusions);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Post Trip Intent — PoolVoyage</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+        .post-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--sp-xl);
+        }
+
+        .step-form {
+            display: none;
+        }
+
+        .step-form.active {
+            display: block;
+        }
+
+        .preview-card {
+            position: sticky;
+            top: calc(65px + var(--sp-xl));
+        }
+
+        .dest-suggest {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: var(--c-bg-2);
+            border: 1px solid var(--c-border-2);
+            border-radius: var(--r-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            margin-top: 4px;
+        }
+
+        .dest-option {
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            transition: background var(--t-fast);
+        }
+
+        .dest-option:hover {
+            background: var(--c-surface-2);
+        }
+
+        .budget-display {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--c-primary);
+            margin-bottom: 8px;
+        }
+
+        .tag-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--sp-sm);
+        }
+
+        .tag-option {
+            padding: 7px 14px;
+            border-radius: var(--r-full);
+            cursor: pointer;
+            font-size: .875rem;
+            font-weight: 500;
+            border: 1.5px solid var(--c-border);
+            color: var(--c-text-2);
+            transition: all var(--t-fast);
+            user-select: none;
+        }
+
+        .tag-option.selected {
+            border-color: var(--c-primary);
+            color: var(--c-primary);
+            background: rgba(0, 201, 167, .1);
+        }
+
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--sp-sm);
+        }
+
+        .type-option {
+            padding: 14px 10px;
+            text-align: center;
+            border-radius: var(--r-md);
+            cursor: pointer;
+            border: 2px solid var(--c-border);
+            background: var(--c-surface);
+            transition: all var(--t-fast);
+        }
+
+        .type-option:hover {
+            border-color: var(--c-border-2);
+        }
+
+        .type-option.selected {
+            border-color: var(--c-primary);
+            background: rgba(0, 201, 167, .08);
+        }
+
+        .type-icon {
+            font-size: 1.75rem;
+            margin-bottom: 6px;
+        }
+
+        .type-label {
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .steps-bar {
+            display: flex;
+            margin-bottom: var(--sp-xl);
+        }
+
+        .preview-dest {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--c-border);
+            font-size: .9rem;
+        }
+
+        .preview-row:last-child {
+            border-bottom: none;
+        }
+
+        .preview-row .label {
+            color: var(--c-text-2);
+        }
+
+        .preview-row .value {
+            font-weight: 600;
+        }
+
+        @media(max-width:900px) {
+            .post-layout {
+                grid-template-columns: 1fr
+            }
+
+            .preview-card {
+                position: static
+            }
+
+            .type-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="nav-logo-icon">PV</div>
+                <div class="nav-logo-text">Pool<span class="gradient-text">Voyage</span></div>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link" data-page="index.html">Explore</a>
+                <a href="traveler-dashboard.html" class="nav-link" data-page="traveler-dashboard.html">My Pools</a>
+                <a href="post-demand.html" class="nav-link active" data-page="post-demand.html">Post Trip</a>
+                <a href="operator-dashboard.html" class="nav-link" data-page="operator-dashboard.html">Operators</a>
+            </div>
+            <div class="nav-actions">
+                <div class="avatar avatar-primary">SR</div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top:65px">
+        <div class="container" style="padding-top:var(--sp-xl);padding-bottom:var(--sp-2xl)">
+            <div style="margin-bottom:var(--sp-xl)">
+                <a href="traveler-dashboard.html"
+                    style="color:var(--c-text-2);font-size:.9rem;display:inline-flex;align-items:center;gap:6px;margin-bottom:var(--sp-md)">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to Dashboard
+                </a>
+                <h1 class="display-2">Post Your <span class="gradient-text">Travel Intent</span></h1>
+                <p style="color:var(--c-text-2);margin-top:8px">Tell us where you want to go. We'll find others who
+                    share your window and bring operators to you.</p>
+            </div>
+
+            <!-- Steps -->
+            <div class="steps steps-bar" id="stepBar">
+                <div class="step active" id="sbar0">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Destination</div>
+                </div>
+                <div class="step" id="sbar1">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Dates</div>
+                </div>
+                <div class="step" id="sbar2">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Trip Type</div>
+                </div>
+                <div class="step" id="sbar3">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Budget</div>
+                </div>
+                <div class="step" id="sbar4">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Review</div>
+                </div>
+            </div>
+
+            <div class="post-layout">
+                <!-- FORM STEPS -->
+                <div>
+                    <!-- Step 1: Destination -->
+                    <div class="step-form active card card-padding-lg" id="stepForm0">
+                        <h2 class="title-1" style="margin-bottom:4px">Where do you want to go?</h2>
+                        <p class="body-sm" style="margin-bottom:var(--sp-xl)">Type a destination — we'll show pools
+                            already forming there</p>
+                        <div class="form-group" style="margin-bottom:var(--sp-lg)">
+                            <label class="form-label">Destination</label>
+                            <div class="input-icon-wrap" style="position:relative">
+                                <svg class="input-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path
+                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <input class="form-input" id="destInput" placeholder="e.g. Ladakh, Bali, Kerala…"
+                                    oninput="onDestInput()" autocomplete="off" />
+                                <div class="dest-suggest" id="destSuggest" style="display:none"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="caption" style="margin-bottom:var(--sp-sm)">Popular Destinations</div>
+                            <div class="tag-grid" id="popularDests"></div>
+                        </div>
+                        <div style="margin-top:var(--sp-xl);display:flex;justify-content:flex-end">
+                            <button class="btn btn-primary btn-lg" onclick="nextStep(0)">
+                                Next: Set Dates
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Dates -->
+                    <div class="step-form card card-padding-lg" id="stepForm1">
+                        <h2 class="title-1" style="margin-bottom:4px">When are you available?</h2>
+                        <p class="body-sm" style="margin-bottom:var(--sp-xl)">Set your vacation window. Operators will
+                            build trips around your dates.</p>
+                        <div class="grid-2" style="margin-bottom:var(--sp-lg)">
+                            <div class="form-group">
+                                <label class="form-label">Start Date</label>
+                                <input class="form-input" type="date" id="dateStart" min="2026-03-01"
+                                    oninput="updatePreview()" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">End Date</label>
+                                <input class="form-input" type="date" id="dateEnd" min="2026-03-01"
+                                    oninput="updatePreview()" />
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:var(--sp-lg)">
+                            <label class="form-label">Date Flexibility <span class="badge badge-primary"
+                                    style="vertical-align:middle">Smart Pool</span></label>
+                            <p class="form-hint" style="margin-bottom:8px">Allow the system to suggest ±N days around
+                                your dates to maximize pool size</p>
+                            <div style="display:flex;gap:var(--sp-sm);flex-wrap:wrap">
+                                ${[0,1,2,3,5].map(d=>`<button class="tag-option ${d===2?'selected':''}" data-flex="${d}"
+                                    onclick="setFlex(this,${d})">±${d} days</button>`).join('')}
+                            </div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-xl)">
+                            <button class="btn btn-ghost btn-lg" onclick="prevStep(1)">← Back</button>
+                            <button class="btn btn-primary btn-lg" onclick="nextStep(1)">
+                                Next: Trip Type
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Trip Type -->
+                    <div class="step-form card card-padding-lg" id="stepForm2">
+                        <h2 class="title-1" style="margin-bottom:4px">What kind of trip?</h2>
+                        <p class="body-sm" style="margin-bottom:var(--sp-xl)">This helps us match you with the right
+                            co-travelers and operators</p>
+                        <div class="type-grid" id="typeGrid"></div>
+                        <div class="form-group" style="margin-top:var(--sp-lg)">
+                            <label class="form-label">Interests & Tags (optional)</label>
+                            <div class="tag-grid" id="interestTags"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-xl)">
+                            <button class="btn btn-ghost btn-lg" onclick="prevStep(2)">← Back</button>
+                            <button class="btn btn-primary btn-lg" onclick="nextStep(2)">
+                                Next: Budget
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Budget -->
+                    <div class="step-form card card-padding-lg" id="stepForm3">
+                        <h2 class="title-1" style="margin-bottom:4px">What's your budget range?</h2>
+                        <p class="body-sm" style="margin-bottom:var(--sp-xl)">Per person, inclusive of accommodation and
+                            activities. Operators will bid within this range.</p>
+                        <div class="budget-display">
+                            <span id="budgetMinDisplay">₹10,000</span>
+                            <span>–</span>
+                            <span id="budgetMaxDisplay">₹35,000</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom:var(--sp-md)">
+                            <label class="form-label">Minimum Budget (per person)</label>
+                            <input class="range-slider" type="range" id="budgetMin" min="5000" max="100000" step="1000"
+                                value="10000" oninput="updateBudget()" />
+                        </div>
+                        <div class="form-group" style="margin-bottom:var(--sp-xl)">
+                            <label class="form-label">Maximum Budget (per person)</label>
+                            <input class="range-slider" type="range" id="budgetMax" min="5000" max="200000" step="1000"
+                                value="35000" oninput="updateBudget()" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preferred Group Size</label>
+                            <select class="form-select" id="groupSize" onchange="updatePreview()">
+                                <option value="couple">Just Us (2)</option>
+                                <option value="small" selected>Small Group (4–8)</option>
+                                <option value="medium">Medium Group (8–15)</option>
+                                <option value="large">Large Group (15+)</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-xl)">
+                            <button class="btn btn-ghost btn-lg" onclick="prevStep(3)">← Back</button>
+                            <button class="btn btn-primary btn-lg" onclick="nextStep(3)">
+                                Review & Post
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Review & Confirm -->
+                    <div class="step-form card card-padding-lg" id="stepForm4">
+                        <h2 class="title-1" style="margin-bottom:var(--sp-lg)">✅ Review Your Demand Card</h2>
+                        <div id="reviewSummary"></div>
+                        <div class="card"
+                            style="background:rgba(0,201,167,.05);border-color:rgba(0,201,167,.2);margin-top:var(--sp-lg)">
+                            <div style="font-size:.9rem;color:var(--c-text-2);line-height:1.6">
+                                <strong style="color:var(--c-primary)">What happens next?</strong><br>
+                                Your intent is shared with our matching engine. When 4+ travelers with similar windows
+                                join, operators get a pool alert and start submitting proposals. You'll be notified at
+                                each milestone.
+                            </div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-xl)">
+                            <button class="btn btn-ghost btn-lg" onclick="prevStep(4)">← Back</button>
+                            <button class="btn btn-accent btn-lg" onclick="submitCard()">
+                                🚀 Post My Demand Card
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PREVIEW CARD -->
+                <div class="preview-card">
+                    <div class="card card-glow">
+                        <div class="caption" style="margin-bottom:var(--sp-md)">Your Demand Card Preview</div>
+                        <div class="preview-dest" id="prevDest">📍 Choose a destination</div>
+                        <div style="margin-top:var(--sp-md)">
+                            <div class="preview-row"><span class="label">Dates</span><span class="value"
+                                    id="prevDates">—</span></div>
+                            <div class="preview-row"><span class="label">Trip Type</span><span class="value"
+                                    id="prevType">—</span></div>
+                            <div class="preview-row"><span class="label">Budget</span><span class="value"
+                                    id="prevBudget">—</span></div>
+                            <div class="preview-row"><span class="label">Flex Window</span><span class="value"
+                                    id="prevFlex">±2 days</span></div>
+                            <div class="preview-row"><span class="label">Group Size</span><span class="value"
+                                    id="prevGroup">Small (4–8)</span></div>
+                        </div>
+                        <div id="matchPreview" style="margin-top:var(--sp-md)"></div>
+                    </div>
+
+                    <div class="card" style="margin-top:var(--sp-md)">
+                        <div class="caption" style="margin-bottom:var(--sp-sm)">🧠 Smart Match Preview</div>
+                        <p style="font-size:.85rem;color:var(--c-text-2);line-height:1.5">Fill in the form to see how
+                            many existing pools match your preferences.</p>
+                        <div id="matchCount" style="margin-top:var(--sp-sm)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentStep = 0;
+        let selectedDest = '';
+        let selectedType = '';
+        let selectedFlex = 2;
+        let selectedTags = [];
+        const totalSteps = 5;
+
+        const allTags = ['Photography', 'Camping', 'Wildlife', 'Food Tour', 'Backpacking', 'Luxury', 'Budget-friendly', 'Family-friendly', 'Solo Travelers', 'Couple'];
+        const typeConfig = [
+            { label: 'Adventure', icon: '🏔️' }, { label: 'Leisure', icon: '🏖️' }, { label: 'Cultural', icon: '🏛️' },
+            { label: 'Pilgrimage', icon: '🙏' }, { label: 'Wildlife', icon: '🦁' }, { label: 'Honeymoon', icon: '💑' },
+        ];
+
+        function goStep(s) {
+            document.querySelectorAll('.step-form').forEach((f, i) => f.classList.toggle('active', i === s));
+            document.querySelectorAll('#stepBar .step').forEach((el, i) => {
+                el.classList.toggle('active', i === s);
+                el.classList.toggle('done', i < s);
+            });
+            currentStep = s;
+            if (s === 4) buildReview();
+        }
+        function nextStep(s) {
+            if (s === 0 && !selectedDest) { showToast('Please choose a destination', 'warning'); return; }
+            if (s === 1) { const ds = document.getElementById('dateStart').value; const de = document.getElementById('dateEnd').value; if (!ds || !de) { showToast('Please set both start and end dates', 'warning'); return; } if (de < ds) { showToast('End date must be after start date', 'warning'); return; } }
+            if (s === 2 && !selectedType) { showToast('Please select a trip type', 'warning'); return; }
+            goStep(s + 1);
+        }
+        function prevStep(s) { goStep(s - 1); }
+
+        function onDestInput() {
+            const val = document.getElementById('destInput').value;
+            const suggest = document.getElementById('destSuggest');
+            if (!val) { suggest.style.display = 'none'; return; }
+            const matches = destinations.filter(d => d.name.toLowerCase().includes(val.toLowerCase()));
+            if (!matches.length) { suggest.style.display = 'none'; return; }
+            suggest.innerHTML = matches.map(d => `<div class="dest-option" onclick="selectDest('${d.name}','${d.emoji}')"><span>${d.emoji}</span><span>${d.name}</span><span class="badge badge-primary" style="margin-left:auto">${d.pools} pools</span></div>`).join('');
+            suggest.style.display = 'block';
+        }
+
+        function selectDest(name, emoji) {
+            selectedDest = name;
+            document.getElementById('destInput').value = name;
+            document.getElementById('destSuggest').style.display = 'none';
+            document.getElementById('prevDest').textContent = emoji + ' ' + name;
+            updateMatchCount();
+        }
+
+        function setFlex(el, v) {
+            selectedFlex = v;
+            document.querySelectorAll('[data-flex]').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('prevFlex').textContent = '±' + v + ' days';
+        }
+
+        function updateBudget() {
+            const min = parseInt(document.getElementById('budgetMin').value);
+            const max = parseInt(document.getElementById('budgetMax').value);
+            document.getElementById('budgetMinDisplay').textContent = formatINR(min);
+            document.getElementById('budgetMaxDisplay').textContent = formatINR(max);
+            document.getElementById('prevBudget').textContent = formatINR(min) + ' – ' + formatINR(max);
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const ds = document.getElementById('dateStart').value;
+            const de = document.getElementById('dateEnd').value;
+            if (ds && de) document.getElementById('prevDates').textContent = formatDateShort(ds) + ' – ' + formatDateShort(de);
+            const gs = document.getElementById('groupSize');
+            if (gs) document.getElementById('prevGroup').textContent = gs.options[gs.selectedIndex].text;
+            updateMatchCount();
+        }
+
+        function updateMatchCount() {
+            const el = document.getElementById('matchCount');
+            if (!selectedDest) { el.innerHTML = ''; return; }
+            const matches = demandPools.filter(p => p.destination.toLowerCase().includes(selectedDest.toLowerCase()));
+            el.innerHTML = matches.length
+                ? `<div style="padding:10px;background:rgba(0,201,167,.08);border-radius:var(--r-sm);border:1px solid rgba(0,201,167,.2)"><div style="font-weight:700;color:var(--c-primary)">${matches.length} existing pool${matches.length > 1 ? 's' : ''} found!</div><div style="font-size:.8rem;color:var(--c-text-2);margin-top:4px">You can join an existing pool or create a new one</div></div>`
+                : `<div style="padding:10px;background:rgba(255,107,53,.08);border-radius:var(--r-sm);border:1px solid rgba(255,107,53,.2)"><div style="font-weight:700;color:var(--c-accent)">No existing pools — seed a new one!</div><div style="font-size:.8rem;color:var(--c-text-2);margin-top:4px">Be the first — others will join your pool</div></div>`;
+        }
+
+        function buildReview() {
+            const ds = document.getElementById('dateStart').value;
+            const de = document.getElementById('dateEnd').value;
+            const min = document.getElementById('budgetMin').value;
+            const max = document.getElementById('budgetMax').value;
+            const gs = document.getElementById('groupSize');
+            document.getElementById('reviewSummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md)">
+      <div class="card card-elevated"><div class="caption">Destination</div><div class="title-2 mt-sm">${selectedDest || 'Not set'}</div></div>
+      <div class="card card-elevated"><div class="caption">Trip Type</div><div class="title-2 mt-sm">${selectedType || 'Not set'}</div></div>
+      <div class="card card-elevated"><div class="caption">Dates</div><div class="title-2 mt-sm" style="font-size:.95rem">${ds && de ? formatDateShort(ds) + ' – ' + formatDateShort(de) : 'Not set'}</div></div>
+      <div class="card card-elevated"><div class="caption">Flex</div><div class="title-2 mt-sm">±${selectedFlex} days</div></div>
+      <div class="card card-elevated"><div class="caption">Budget</div><div class="title-2 mt-sm" style="font-size:.95rem">${formatINR(min)} – ${formatINR(max)}</div></div>
+      <div class="card card-elevated"><div class="caption">Group Size</div><div class="title-2 mt-sm">${gs ? gs.options[gs.selectedIndex].text : '—'}</div></div>
+    </div>
+    ${selectedTags.length ? `<div style="margin-top:var(--sp-md)"><div class="caption" style="margin-bottom:8px">Tags</div><div class="tag-grid">${selectedTags.map(t => '<span class="badge badge-primary">' + t + '</span>').join('')}</div></div>` : ''}
+  `;
+        }
+
+        function submitCard() {
+            showToast('🎉 Your demand card has been posted! We\'ll notify you when a pool forms.', 'success', 6000);
+            setTimeout(() => { window.location.href = 'traveler-dashboard.html'; }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Popular destinations
+            document.getElementById('popularDests').innerHTML = destinations.slice(0, 6).map(d => `<div class="tag-option" onclick="selectDest('${d.name}','${d.emoji}');document.getElementById('destInput').value='${d.name}'">${d.emoji} ${d.name}</div>`).join('');
+
+            // Trip types
+            document.getElementById('typeGrid').innerHTML = typeConfig.map(t => `
+    <div class="type-option" onclick="selectType(this,'${t.label}')">
+      <div class="type-icon">${t.icon}</div>
+      <div class="type-label">${t.label}</div>
+    </div>`).join('');
+
+            // Interest tags
+            document.getElementById('interestTags').innerHTML = allTags.map(tag => `<div class="tag-option" onclick="toggleTag(this,'${tag}')">${tag}</div>`).join('');
+        });
+
+        function selectType(el, type) {
+            selectedType = type;
+            document.querySelectorAll('.type-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('prevType').textContent = type;
+        }
+
+        function toggleTag(el, tag) {
+            el.classList.toggle('selected');
+            if (el.classList.contains('selected')) { selectedTags.push(tag); }
+            else { selectedTags = selectedTags.filter(t => t !== tag); }
+        }
+
+        document.addEventListener('click', e => { if (!e.target.closest('.input-icon-wrap')) document.getElementById('destSuggest').style.display = 'none'; });
+    </script>
+</body>
+
+</html>
